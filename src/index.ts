@@ -1,4 +1,4 @@
-import { Client, Events, GatewayIntentBits, GuildMember, MessageActivityType } from 'discord.js';
+import { Client, Events, GatewayIntentBits } from 'discord.js';
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMembers] });
 const messagePrefix = "$";
 const roleName = "$";
@@ -30,6 +30,9 @@ client.on(Events.MessageCreate, async message => {
                     const currentTime = new Date();
                     message.reply(`the current time where i am hosted is ${currentTime.toLocaleTimeString()}, and the date is ${currentTime.toLocaleDateString()}`);
                     break;
+                case "echo":
+                    message.reply(`${args.join(" ")}`);
+                    break;
                 case "clear":
                     if (args[0]) {
                         const num = Number(args[0]);
@@ -37,9 +40,9 @@ client.on(Events.MessageCreate, async message => {
                         if (isPositiveNumber && num <= 100) {
                             const toDelete = await message.channel.messages.fetch({ limit: num + 1});
                             if ("bulkDelete" in message.channel) {
-                                await message.channel.bulkDelete(toDelete, true);
+                                const deleted = await message.channel.bulkDelete(toDelete, true);
+                                await message.channel.send(`${deleted.size} messages deleted by <@${message.author.id}> **(${message.author.username})**`);
                             }
-                            await message.channel.send(`${args[0]} messages deleted by <@${message.author.id}> **(${message.author.username})**`);
                         }
                         else {
                             message.reply(`bullshit cannot delte "\`${args[0]}\`" because that is not number`);
