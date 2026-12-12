@@ -8,9 +8,6 @@ if (!theToken) {
     throw new Error("fucking idiot missing token in env! dumbbass!");
 }
 //genuinely fucking despise coding btw
-//this is fucking stupid but im going to try it
-const commands = ["ping", "meow", "time"]
-
 client.on(Events.ClientReady, readyClient => {
     console.log(`fuck you, but lolgged in as ${readyClient.user.tag}, aka ${readyClient.user.username}`);
 });
