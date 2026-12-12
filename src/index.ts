@@ -31,14 +31,15 @@ client.on(Events.MessageCreate, async message => {
                     message.reply(`the current time where i am hosted is ${currentTime.toLocaleTimeString()}, and the date is ${currentTime.toLocaleDateString()}`);
                     break;
                 case "echo":
-                    message.reply(`${args.join(" ")}`);
+                    if (args.length > 0) { message.reply(`${args.join(" ")}`) }
+                    else message.reply("you didnt send anything, wtf am i supposed to echo!");
                     break;
                 case "clear":
                     if (args[0]) {
                         const num = Number(args[0]);
                         const isPositiveNumber = Number.isInteger(num) && num > 0;
                         if (isPositiveNumber && num <= 100) {
-                            const toDelete = await message.channel.messages.fetch({ limit: num + 1});
+                            const toDelete = await message.channel.messages.fetch({ limit: num + 1 });
                             if ("bulkDelete" in message.channel) {
                                 const deleted = await message.channel.bulkDelete(toDelete, true);
                                 await message.channel.send(`${deleted.size} messages deleted by <@${message.author.id}> **(${message.author.username})**`);
