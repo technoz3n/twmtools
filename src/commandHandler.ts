@@ -1,21 +1,30 @@
-import { Collection } from "discord.js";
 import { Command } from "./commands/command.ts";
-import "node:fs";
+import { Collection } from "discord.js";
 import { readdirSync } from "node:fs";
 import path from "node:path";
 
+// i dont understand this shit
 export class CommandHandler {
     public commands = new Collection<string, Command>();
     async loadCommands(dirPath: string) {
-        const entries = readdirSync(dirPath);
-        for (const command of entries) {
-            const result = path.join(dirPath, command);
-            const { default: CommandClass } = await import(result)
-            this.commands.set(CommandClass, new );
+        const entries = readdirSync(dirPath).filter((file) => file.endsWith(".ts"));
+        for (const file of entries) {
+            if (file === "command.ts") continue;
+            const fullPath = path.join(dirPath, file);
+            const { default: CommandClass } = await import(fullPath);
+
+            if (!CommandClass) {
+                console.warn(`commandHandler: no default export in ${file}`);
+                continue;
+            }
+
+            const instance = new CommandClass();
+            this.commands.set(instance.name.toLowerCase(), instance);
+            console.log(`registering command: ${instance.name}`);
         }
     }
 
-    getCommand(input: string) {
-        return this.commands.get(input);
+    getCommand(name: string) {
+        return this.commands.get(name);
     }
 }
