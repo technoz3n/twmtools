@@ -11,15 +11,15 @@ if (!theToken) {
 client.on(Events.ClientReady, readyClient => {
     console.log(`fuck you, but lolgged in as ${readyClient.user.tag}, aka ${readyClient.user.username}`);
 });
-client.on(Events.MessageCreate, message => {
+client.on(Events.MessageCreate, async message => {
     if (message.author.bot) return;
     if (message.content.startsWith(messagePrefix)) {
         //do i have the required exec role?
         // please use role ids instead, im just too lazy to use them rn
         const hasExecRole = message.member?.roles.cache.some(role => role.name === roleName);
         if (message.author.id === "1152050115964567563" || hasExecRole) {
-            const command = message.content.slice(messagePrefix.length).trim().toLowerCase();
-            switch (command) {
+            const [command, ...args] = message.content.slice(messagePrefix.length).trim().split(/\s+/);
+            switch (command?.toLowerCase()) {
                 case "ping":
                     message.reply("pong!");
                     break;
@@ -30,7 +30,26 @@ client.on(Events.MessageCreate, message => {
                     const currentTime = new Date();
                     message.reply(`the current time where i am hosted is ${currentTime.toLocaleTimeString()}, and the date is ${currentTime.toLocaleDateString()}`);
                     break;
-            }
+                case "clear":
+                    if (args[0]) {
+                        const num = Number(args[0]);
+                        const isPositiveNumber = Number.isInteger(num) && num > 0;
+                        if (isPositiveNumber && num <= 100) {
+                            const toDelete = await message.channel.messages.fetch({ limit: num + 1});
+                            if ("bulkDelete" in message.channel) {
+                                await message.channel.bulkDelete(toDelete, true);
+                            }
+                            await message.channel.send(`${args[0]} messages deleted by <@${message.author.id}> **(${message.author.username})**`);
+                        }
+                        else {
+                            message.reply(`bullshit cannot delte "\`${args[0]}\`" because that is not number`);
+                        };
+                    }
+                    else {
+                        message.reply("idiot you need to specify messages to clear");
+                    }
+                    break;
+            };
         } else {
             message.reply("fucking idiot! you dont get acess cause you're not techy!!!");
         };
