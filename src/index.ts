@@ -4,7 +4,7 @@ import path from "node:path";
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMembers] });
 const messagePrefix = "$";
 const roleName = "$";
-const handler = new CommandHandler();
+export const handler = new CommandHandler();
 
 // ill use $ just because i like it + terminal reference
 const theToken = Bun.env.token;

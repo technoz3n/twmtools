@@ -3,7 +3,7 @@ import { Command } from "./command";
 
 export default class TimeCommand extends Command {
     constructor() {
-        super({ name: "time" });
+        super({ name: "time", description: "returns the locales currentTime formatted" });
     }
     async execute(message: Message, args: string[]) {
         const currentTime = new Date();

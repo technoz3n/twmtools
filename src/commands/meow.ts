@@ -3,7 +3,7 @@ import { Command } from "./command";
 
 export default class MeowCommand extends Command {
     constructor() {
-        super({ name: "meow" });
+        super({ name: "meow", description: ":3" });
     }
     async execute(message: Message, args: string[]) {
         message.reply("mraow")

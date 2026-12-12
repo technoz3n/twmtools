@@ -3,7 +3,7 @@ import { Command } from "./command";
 
 export default class TestEmbedCommand extends Command {
     constructor() {
-        super({ name: "testEmbed" });
+        super({ name: "testEmbed", description: "tests error embed" });
     }
     async execute(message: Message, args: string[]) {
         const errorEmbed = new EmbedBuilder().setColor('DarkPurple').setTitle('error').setDescription(`fake error here`).setTimestamp();

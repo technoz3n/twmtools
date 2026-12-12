@@ -3,7 +3,7 @@ import { Command } from "./command";
 
 export default class PingCommand extends Command {
     constructor() {
-        super({ name: "ping" });
+        super({ name: "ping", description: "returns bot response time in milliseconds" });
     }
     async execute(message: Message, args: string[]) {
         const startTime = Date.now();

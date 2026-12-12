@@ -3,7 +3,7 @@ import { Command } from "./command";
 
 export default class ClearCommand extends Command {
     constructor() {
-        super({ name: "clear" });
+        super({ name: "clear", description: "deletes specified number of messages in current channel" });
     }
     async execute(message: Message, args: string[]) {
         if (args[0]) {

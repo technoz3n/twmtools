@@ -3,7 +3,7 @@ import { Command } from "./command";
 
 export default class EchoCommand extends Command {
     constructor() {
-        super({ name: "echo" });
+        super({ name: "echo", description: "copycat!" });
     }
     async execute(message: Message, args: string[]) {
         if (args.length > 0) { message.reply(`${args.join(" ")}`) }
