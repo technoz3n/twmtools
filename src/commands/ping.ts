@@ -7,9 +7,9 @@ export default class PingCommand extends Command {
     }
     async execute(message: Message, args: string[]) {
         const startTime = Date.now();
-        const pongMessage = await message.reply("pong!");
+        const pongMessage = await message.reply("🏓 pong!");
         const endTime = Date.now();
         let finalTime = endTime - startTime;
-        await pongMessage.edit(`pong! (took **${finalTime} ms** to respond)`);
+        await pongMessage.edit(`🏓 pong! (took **${finalTime} ms** to respond)`);
     }
 }

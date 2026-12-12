@@ -1,9 +1,9 @@
 import { Message } from "discord.js";
 import { Command } from "./command";
 
-export default class EchoCommand extends Command {
+export default class ClearCommand extends Command {
     constructor() {
-        super({ name: "echo" });
+        super({ name: "clear" });
     }
     async execute(message: Message, args: string[]) {
         if (args[0]) {
