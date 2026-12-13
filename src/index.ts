@@ -33,13 +33,13 @@ client.on(Events.MessageCreate, async message => {
                 await command.execute(message, args);
             } catch (err) {
                 const errorEmbed = new EmbedBuilder().setColor('DarkPurple').setTitle('error').setDescription(`${err}`).setTimestamp();
-                message.reply({
+                await message.reply({
                     content: "that shit doesnt exist, or the command exploded, and heres why!",
                     embeds: [errorEmbed]
                 });
             }
         } else {
-            message.reply("fucking idiot! you dont get acess cause you're not techy!!!");
+            await message.reply("fucking idiot! you dont get acess cause you're not techy!!!");
         };
     };
 });
