@@ -1,49 +1,51 @@
 const configFile = "server_config.json";
 
 export interface GuildConfig {
-    banRoleID: string | null;
-    jailChannelID: string | null;
-    autoBanChannelID: string | null;
-    autoMuteChannelID: string | null;
-    logChannelID: string | null;
-    quarantineRoleName: string | null;
-    silencedRoleName: string;
-    noChannelsName: string | null;
-    protectedRoleName: string;
-    aiBanned: string[];
+  banRoleID: string | null;
+  jailChannelID: string | null;
+  autoBanChannelID: string | null;
+  autoMuteChannelID: string | null;
+  logChannelID: string | null;
+  quarantineRoleName: string | null;
+  silencedRoleName: string;
+  noChannelsName: string | null;
+  protectedRoleName: string;
+  aiBanned: string[];
+  announcementText: string | null;
 }
 
 const defaults = (): GuildConfig => ({
-    banRoleID: null,
-    jailChannelID: null,
-    autoBanChannelID: null,
-    autoMuteChannelID: null,
-    logChannelID: null,
-    quarantineRoleName: null,
-    silencedRoleName: "silenced",
-    noChannelsName: null,
-    protectedRoleName: "the host",
-    aiBanned: [],
+  banRoleID: null,
+  jailChannelID: null,
+  autoBanChannelID: null,
+  autoMuteChannelID: null,
+  logChannelID: null,
+  quarantineRoleName: null,
+  silencedRoleName: "silenced",
+  noChannelsName: null,
+  protectedRoleName: "the host",
+  aiBanned: [],
+  announcementText: null,
 });
 
 let store: Record<string, GuildConfig> = {};
 
 export async function loadConfig() {
-    const file = Bun.file(configFile);
-    if (!(await file.exists())) return;
-    const raw = (await file.text()).replace(/(:\s*)(\d{16,})/g, '$1"$2"');
-    try {
-        store = JSON.parse(raw);
-    } catch {
-        console.error(`couldn't parse ${configFile}, starting empty`);
-    }
+  const file = Bun.file(configFile);
+  if (!(await file.exists())) return;
+  const raw = (await file.text()).replace(/(:\s*)(\d{16,})/g, '$1"$2"');
+  try {
+    store = JSON.parse(raw);
+  } catch {
+    console.error(`couldn't parse ${configFile}, starting empty`);
+  }
 }
 
 export async function saveConfig() {
-    await Bun.write(configFile, JSON.stringify(store, null, 2));
+  await Bun.write(configFile, JSON.stringify(store, null, 2));
 }
 
 export function getGuildConfig(guildId: string): GuildConfig {
-    store[guildId] = { ...defaults(), ...store[guildId] };
-    return store[guildId]!;
+  store[guildId] = { ...defaults(), ...store[guildId] };
+  return store[guildId]!;
 }
