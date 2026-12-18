@@ -6,6 +6,7 @@ export interface CommandOptions {
   readonly aliases?: string[];
   readonly permissions?: PermissionResolvable;
   readonly public?: boolean;
+  readonly ownerOnly?: boolean;
 }
 
 export abstract class Command {
@@ -14,6 +15,7 @@ export abstract class Command {
   readonly aliases: string[];
   readonly permissions?: PermissionResolvable;
   readonly public: boolean;
+  readonly ownerOnly: boolean;
 
   constructor(options: CommandOptions) {
     this.name = options.name;
@@ -21,6 +23,7 @@ export abstract class Command {
     this.aliases = options.aliases ?? [];
     this.permissions = options.permissions;
     this.public = options.public ?? false;
+    this.ownerOnly = options.ownerOnly ?? false;
   }
 
   abstract execute(message: Message, args: string[]): Promise<void> | void;

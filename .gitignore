@@ -18,3 +18,4 @@ coverage/
 .idea/
 .DS_Store
 Thumbs.db
+server_config.json

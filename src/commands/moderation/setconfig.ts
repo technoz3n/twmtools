@@ -3,8 +3,9 @@ import { Command } from "../command.ts";
 import { getGuildConfig, saveConfig } from "../../config.ts";
 
 const idKeys = ["banRoleID", "jailChannelID", "autoBanChannelID", "autoMuteChannelID", "logChannelID"];
-const nameKeys = ["quarrantineRoleName", "noChannelsName", "silencedRoleName", "protectedRoleName"];
-const required = ["silencedRoleName", "protectedRoleName"]; // this cannot be unset
+const nameKeys = ["quarantineRoleName", "noChannelsName", "silencedRoleName", "protectedRoleName"];
+const allKeys = [...idKeys, ...nameKeys];
+const required = ["silencedRoleName", "protectedRoleName"];
 
 export default class SetConfig extends Command {
     constructor() {
@@ -31,7 +32,12 @@ export default class SetConfig extends Command {
             return;
         }
 
-        const key = rawKey.toUpperCase();
+        const key = allKeys.find((k) => k.toLowerCase() === rawKey.toLowerCase());
+        if (!key) {
+            await message.reply(`invalid key. valid keys: \`${allKeys.join(", ")}\``);
+            return;
+        }
+
         const raw = rest.join(" ").trim();
         if (!raw) {
             await message.reply(`usage: \`$setconfig ${key} <value|none>\``);
@@ -47,15 +53,12 @@ export default class SetConfig extends Command {
                 return;
             }
             target[key] = id;
-        } else if (nameKeys.includes(key)) {
+        } else {
             if (unset && required.includes(key)) {
                 await message.reply(`\`${key}\` can't be unset, give it a new name instead.`);
                 return;
             }
             target[key] = unset ? null : raw;
-        } else {
-            await message.reply(`invalid key. valid keys: \`${[...idKeys, ...nameKeys].join(", ")}\``);
-            return;
         }
 
         await saveConfig();

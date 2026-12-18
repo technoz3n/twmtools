@@ -6,9 +6,9 @@ export interface GuildConfig {
     autoBanChannelID: string | null;
     autoMuteChannelID: string | null;
     logChannelID: string | null;
-    quarrantineRoleName: string | null;
+    quarantineRoleName: string | null;
     silencedRoleName: string;
-    noChannelsRoleName: string | null;
+    noChannelsName: string | null;
     protectedRoleName: string;
     aiBanned: string[];
 }
@@ -19,9 +19,9 @@ const defaults = (): GuildConfig => ({
     autoBanChannelID: null,
     autoMuteChannelID: null,
     logChannelID: null,
-    quarrantineRoleName: null,
+    quarantineRoleName: null,
     silencedRoleName: "silenced",
-    noChannelsRoleName: null,
+    noChannelsName: null,
     protectedRoleName: "the host",
     aiBanned: [],
 });
