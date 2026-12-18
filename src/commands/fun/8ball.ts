@@ -1,4 +1,4 @@
-import { EmbedBuilder, type Message } from "discord.js";
+import { EmbedBuilder, type ChatInputCommandInteraction, type Message } from "discord.js";
 import { Command } from "../command.ts";
 
 const responses = [
@@ -8,6 +8,17 @@ const responses = [
     "Don't count on it.", "My reply is no.", "My sources say no.", "Outlook not so good.", "Very doubtful.",
 ];
 
+function ballEmbed(question: string) {
+    const answer = responses[Math.floor(Math.random() * responses.length)]!;
+    return new EmbedBuilder()
+        .setTitle("🔮 the magic 8-Ball says...")
+        .setColor(0x000000)
+        .addFields(
+            { name: "your question", value: `*${question.slice(0, 1000)}*` },
+            { name: "the 8-Ball says", value: `**${answer}**` },
+        );
+}
+
 export default class EightBall extends Command {
     constructor() {
         super({
@@ -15,6 +26,10 @@ export default class EightBall extends Command {
             aliases: ["magic8", "ask"],
             description: "ask the magic 8-ball. usage: $8ball <question>",
             public: true,
+            slash: {
+                description: "ask the magic 8-ball a question",
+                options: (b) => b.addStringOption((o) => o.setName("question").setDescription("your question").setRequired(true)),
+            },
         });
     }
 
@@ -24,14 +39,11 @@ export default class EightBall extends Command {
             await message.reply("you need to ask a question.");
             return;
         }
-        const answer = responses[Math.floor(Math.random() * responses.length)]!;
-        const embed = new EmbedBuilder()
-            .setTitle("🔮 the magic 8-Ball says...")
-            .setColor(0x000000)
-            .addFields(
-                { name: "your question", value: `*${question.slice(0, 1000)}*` },
-                { name: "the 8-Ball says", value: `**${answer}**` },
-            );
-        await message.reply({ embeds: [embed], allowedMentions: { parse: [] } });
+        await message.reply({ embeds: [ballEmbed(question)], allowedMentions: { parse: [] } });
+    }
+
+    override async executeSlash(interaction: ChatInputCommandInteraction) {
+        const question = interaction.options.getString("question", true);
+        await interaction.reply({ embeds: [ballEmbed(question)], allowedMentions: { parse: [] } });
     }
 }

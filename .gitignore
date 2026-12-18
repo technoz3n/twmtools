@@ -19,3 +19,4 @@ coverage/
 .DS_Store
 Thumbs.db
 server_config.json
+.slash-hash

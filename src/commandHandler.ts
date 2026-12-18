@@ -1,5 +1,10 @@
 import { Command } from "./commands/command.ts";
-import { Collection } from "discord.js";
+import {
+  Collection,
+  SlashCommandBuilder,
+  ApplicationIntegrationType,
+  InteractionContextType,
+} from "discord.js";
 import { readdirSync } from "node:fs";
 import path from "node:path";
 
@@ -35,5 +40,26 @@ export class CommandHandler {
 
   list() {
     return [...new Set(this.commands.values())];
+  }
+
+  toSlashJSON() {
+    return this.list()
+      .filter((c) => c.slash && c.executeSlash && c.public)
+      .map((c) => {
+        const builder = new SlashCommandBuilder()
+          .setName(c.name.toLowerCase())
+          .setDescription((c.slash!.description ?? c.description).slice(0, 100))
+          .setIntegrationTypes(
+            ApplicationIntegrationType.GuildInstall,
+            ApplicationIntegrationType.UserInstall,
+          )
+          .setContexts(
+            InteractionContextType.Guild,
+            InteractionContextType.BotDM,
+            InteractionContextType.PrivateChannel,
+          );
+        c.slash!.options?.(builder);
+        return builder.toJSON();
+      });
   }
 }

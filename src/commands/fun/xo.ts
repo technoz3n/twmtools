@@ -1,4 +1,4 @@
-import { EmbedBuilder, type Message } from "discord.js";
+import { EmbedBuilder, type ChatInputCommandInteraction, type Message } from "discord.js";
 import { Command } from "../command.ts";
 
 const WIKI = "https://upload.wikimedia.org/wikipedia/en/thumb";
@@ -15,22 +15,28 @@ const discography: { title: string; description: string; image?: string; color: 
     { title: "Hurry Up Tomorrow", description: "2025 Studio Album", color: 0x000000 },
 ];
 
+function xoEmbed(requesterName: string, requesterIcon: string) {
+    const pick = discography[Math.floor(Math.random() * discography.length)]!;
+    const embed = new EmbedBuilder()
+        .setTitle(pick.title)
+        .setDescription(`**Album/Single/EP/Mixtape:** ${pick.description}`)
+        .setColor(pick.color)
+        .setFooter({ text: `Requested by ${requesterName} | Keep it ﾒˇ𝘰 <3`, iconURL: requesterIcon });
+    if (pick.image) embed.setImage(pick.image);
+    return embed;
+}
+
 export default class Xo extends Command {
     constructor() {
-        super({ name: "xo", description: "random The Weeknd album/single embed", public: true });
+        super({ name: "xo", description: "random The Weeknd album/single embed", public: true, slash: {} });
     }
 
     async execute(message: Message) {
-        const pick = discography[Math.floor(Math.random() * discography.length)]!;
-        const embed = new EmbedBuilder()
-            .setTitle(pick.title)
-            .setDescription(`**Album/Single/EP/Mixtape:** ${pick.description}`)
-            .setColor(pick.color)
-            .setFooter({
-                text: `Requested by ${message.member?.displayName ?? message.author.username} | Keep it ﾒˇ𝘰 <3`,
-                iconURL: message.author.displayAvatarURL(),
-            });
-        if (pick.image) embed.setImage(pick.image);
-        await message.reply({ embeds: [embed] });
+        const name = message.member?.displayName ?? message.author.username;
+        await message.reply({ embeds: [xoEmbed(name, message.author.displayAvatarURL())] });
+    }
+
+    override async executeSlash(interaction: ChatInputCommandInteraction) {
+        await interaction.reply({ embeds: [xoEmbed(interaction.user.displayName, interaction.user.displayAvatarURL())] });
     }
 }
