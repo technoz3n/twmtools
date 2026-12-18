@@ -4,13 +4,28 @@ import { handler } from "../index.ts";
 
 export default class HelpCommand extends Command {
     constructor() {
-        super({ name: "help", description: "its help" });
+        super({ name: "help", description: "its help", public: true });
     }
     async execute(message: Message, args: string[]) {
-        const registeredCommands = handler.commands.map(command => ({name: command.name,value: command.description || "no description", inline: false}));
-        const helpEmbed = new EmbedBuilder().setColor('DarkPurple').setTitle("need help?").setDescription("heres a list of all registered commands").addFields(registeredCommands.slice(0, 25)).setTimestamp();
-        await message.reply({
-            embeds: [helpEmbed]
-        });
+        const lines = handler
+            .list()
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .map((c) => `**$${c.name}** - ${c.description || "no description"}`);
+
+        let description = "";
+        for (const line of lines) {
+            if (description.length + line.length + 1 > 4000) {
+                description += "\n...and more";
+                break;
+            }
+            description += line + "\n";
+        }
+
+        const helpEmbed = new EmbedBuilder()
+            .setColor("DarkPurple")
+            .setTitle("need help?")
+            .setDescription(description || "no commands registered")
+            .setTimestamp();
+        await message.reply({ embeds: [helpEmbed] });
     }
 }
