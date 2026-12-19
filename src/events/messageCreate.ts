@@ -3,6 +3,8 @@ import type { CommandHandler } from "../commandHandler.ts";
 import { getGuildConfig } from "../config.ts";
 import { filteredTerms } from "../lib/filter.ts";
 import { sendLog } from "../lib/log.ts";
+import { runAi } from "../commands/ai/ai.ts";
+import { isAiReply } from "../lib/ai.ts";
 
 const prefix = "$";
 const ownerId = "1152050115964567563";
@@ -172,11 +174,25 @@ async function dispatch(message: Message, handler: CommandHandler) {
     });
   }
 }
+async function handleAiReply(message: Message<true>): Promise<boolean> {
+  const refId = message.reference?.messageId;
+  if (!refId || !isAiReply(refId)) return false;
+  if (message.content.startsWith(prefix)) return false;
+  const text = message.content.trim();
+  if (!text) return false;
 
+  try {
+    await runAi(message, text);
+  } catch (err) {
+    console.error("ai reply failed:", err);
+  }
+  return true;
+}
 export function createMessageCreate(handler: CommandHandler) {
   return async (message: Message) => {
     if (message.author.bot || !message.inGuild()) return;
     if (await automod(message)) return;
+    if (await handleAiReply(message)) return;
     await dispatch(message, handler);
   };
 }
